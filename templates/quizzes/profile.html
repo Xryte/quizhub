@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load quiz_extras %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-person-circle"></i> {{ user.username }}</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+        <div class="display-6 fw-bold">{{ stats.cnt }}</div><div class="text-muted">попыток</div></div></div></div>
+    <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+        <div class="display-6 fw-bold">{{ stats.correct }}</div><div class="text-muted">правильных ответов</div></div></div></div>
+    <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+        <div class="display-6 fw-bold">{{ stats.accuracy }}%</div><div class="text-muted">средняя точность</div></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Мои тесты</h2>
+            <a href="{% url 'quiz_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Новый</a>
+        </div>
+        <div class="list-group shadow-sm">
+            {% for quiz in my_quizzes %}
+            <a href="{% url 'quiz_detail' quiz.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+                {{ quiz.title }} <span class="badge bg-secondary">{{ quiz.plays }} прохожд.</span>
+            </a>
+            {% empty %}
+            <div class="list-group-item text-muted">Вы ещё не создали ни одного теста.</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5 mb-2">История попыток</h2>
+        <div class="list-group shadow-sm">
+            {% for a in attempts %}
+            <a href="{% url 'result' a.pk %}" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between">
+                    <span>{{ a.quiz.title }}</span><b>{{ a.score }}/{{ a.total }}</b>
+                </div>
+                <small class="text-muted">{{ a.finished_at|date:"d.m.Y H:i" }} · {{ a.duration_sec|mmss }}</small>
+            </a>
+            {% empty %}
+            <div class="list-group-item text-muted">Попыток пока нет.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

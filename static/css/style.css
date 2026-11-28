@@ -1,0 +1,31 @@
+body {
+    background: #f4f6fb;
+}
+
+.quiz-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.quiz-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+}
+
+.option-label {
+    cursor: pointer;
+    background: #fff;
+    transition: background .1s ease;
+}
+
+.option-label:hover {
+    background: #eef3ff;
+}
+
+.option-label:has(input:checked) {
+    background: #dbe7ff;
+    border-color: #0d6efd !important;
+}
+
+.timer-bar {
+    z-index: 10;
+}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load quiz_extras %}
+{% block title %}Результат{% endblock %}
+{% block content %}
+{% with p=attempt.percent %}
+<div class="card shadow-sm mb-4 text-center">
+    <div class="card-body p-4">
+        <h1 class="h4">{{ attempt.quiz.title }}</h1>
+        {% if attempt.timed_out %}
+        <div class="alert alert-warning mt-3">Время вышло — ответы не засчитаны.</div>
+        {% endif %}
+        <div class="display-4 fw-bold my-3 {% if p >= 80 %}text-success{% elif p >= 50 %}text-warning{% else %}text-danger{% endif %}">
+            {{ attempt.score }} / {{ attempt.total }}
+        </div>
+        <p class="lead mb-1">{{ p }}% правильных ответов</p>
+        <p class="text-muted">Время: {{ attempt.duration_sec|mmss }}</p>
+        <p class="mb-4">
+            {% if p == 100 %}Идеально
+            {% elif p >= 80 %}Отличный результат
+            {% elif p >= 50 %}Неплохо, но можно лучше
+            {% else %}Стоит повторить материал
+            {% endif %}
+        </p>
+        <a href="{% url 'quiz_play' attempt.quiz.pk %}" class="btn btn-primary"><i class="bi bi-arrow-repeat"></i> Пройти ещё раз</a>
+        <a href="{% url 'quiz_detail' attempt.quiz.pk %}" class="btn btn-outline-secondary">К тесту</a>
+        <a href="{% url 'leaderboard' %}" class="btn btn-outline-secondary">Рейтинг</a>
+    </div>
+</div>
+{% endwith %}
+
+<h2 class="h5 mb-3">Разбор ответов</h2>
+{% for item in review %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h6">{{ forloop.counter }}. {{ item.question.text }}</h3>
+        {% for opt in item.question.options.all %}
+            {% if opt.is_correct %}
+            <div class="p-2 rounded mb-1 bg-success-subtle"><i class="bi bi-check-circle-fill text-success"></i> {{ opt.text }}
+                {% if item.chosen == opt.pk %}<span class="badge bg-success ms-1">ваш ответ</span>{% endif %}</div>
+            {% elif item.chosen == opt.pk %}
+            <div class="p-2 rounded mb-1 bg-danger-subtle"><i class="bi bi-x-circle-fill text-danger"></i> {{ opt.text }}
+                <span class="badge bg-danger ms-1">ваш ответ</span></div>
+            {% else %}
+            <div class="p-2 mb-1 text-muted"><i class="bi bi-circle"></i> {{ opt.text }}</div>
+            {% endif %}
+        {% endfor %}
+        {% if item.chosen is None %}<small class="text-warning">Нет ответа</small>{% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

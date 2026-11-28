@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Новый тест{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Создание теста</h1>
+<form method="post" id="test-form">
+    {% csrf_token %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Название *</label>
+                <input class="form-control" name="title" value="{{ form.title|default:'' }}" required maxlength="100">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Описание</label>
+                <textarea class="form-control" name="description" rows="2" maxlength="500">{{ form.description|default:'' }}</textarea>
+            </div>
+            <div style="max-width: 220px">
+                <label class="form-label">Лимит времени (минуты)</label>
+                <input class="form-control" type="number" name="time_limit" min="1" max="120" value="{{ form.time_limit|default:5 }}">
+            </div>
+        </div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="button" class="btn btn-outline-primary" id="add-question"><i class="bi bi-plus-lg"></i> Добавить вопрос</button>
+        <button class="btn btn-success ms-auto"><i class="bi bi-save"></i> Сохранить тест</button>
+    </div>
+</form>
+
+<template id="question-tpl">
+    <div class="card shadow-sm mb-3 question-block">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <b>Вопрос <span class="q-num"></span></b>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="card-body">
+            <input class="form-control mb-3 q-text" placeholder="Текст вопроса" maxlength="300">
+            <div class="options"></div>
+            <button type="button" class="btn btn-sm btn-link add-option">+ вариант</button>
+            <div class="form-text">Отметьте кружком правильный ответ.</div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+{% block scripts %}
+{{ draft|json_script:"quiz-draft" }}
+<script src="{% static 'js/create_test.js' %}"></script>
+{% endblock %}
